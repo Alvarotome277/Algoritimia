@@ -25,25 +25,25 @@ def needleman_wunsch_matrix(seq1: str, seq2: str, match: int = 2, mismatch: int 
     :param gap: Penalización por introducción de hueco (gap).
     :return: Matriz de programación dinámica (lista de listas de enteros).
     """
-    columnas = len (seq1 + 1)
-    filas = len (seq2 + 1)
+    columnas = len (seq1 )+ 1
+    filas = len (seq2 )+ 1
     matriz = []
     for i in range(filas):
         matriz.append([])
         for j in range (columnas):
             if i == 0:
-                matriz[i].append(-j)
+                matriz[i].append(j*gap)
             elif j == 0:
-                matriz[i].append(-i)
+                matriz[i].append(i*gap)
             else:
-                if seq1 [i] == seq2[j]:
+                if seq2 [i-1] == seq1[j-1]:
                     diagonal = matriz [i-1] [j-1] + match
 
                 else:
                     diagonal = matriz [i-1][j-1] + mismatch
 
-                izquierda = matriz [i-1] [j] - 1
-                arriba = matriz [i] [j-1] - 1
+                arriba = matriz [i-1] [j] + gap
+                izquierda = matriz [i] [j-1] + gap
 
                 mayor = max (diagonal, izquierda, arriba)
                 matriz [i].append(mayor)
@@ -72,7 +72,34 @@ def needleman_wunsch_backtracking(matrix: list[list[int]], seq1: str, seq2: str,
     :param gap: Penalización por hueco.
     :return: Tupla con (aligned_seq1, aligned_seq2, total_score).
     """
-    pass
+    alinged_seq1 = []
+    alinged_seq2 = []
+    i = len(seq2)
+    j = len(seq1)
+    while i > 0 or j > 0:
+        if i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
+            alinged_seq1.append('-')
+            alinged_seq2.append(seq2[i - 1])
+            i -= 1
+        elif j > 0 and matrix[i][j] == matrix[i][j - 1] + gap:
+            alinged_seq2.append('-')
+            alinged_seq1.append(seq1[j - 1])
+            j -= 1
+        elif i > 0 and j > 0:
+            alinged_seq1.append(seq1[j - 1])
+            alinged_seq2.append(seq2[i - 1])
+            i -= 1
+            j -= 1
+
+    return (
+        ''.join(alinged_seq1[::-1]),
+        ''.join(alinged_seq2[::-1]),
+        matrix[len(seq2)][len(seq1)],
+    )
+
+
+
+    
 
 # I.B Alineamiento Local: Smith-Waterman
 
@@ -136,6 +163,7 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
     :param gap: Penalización por hueco.
     :return: Tupla con (sub_seq1, sub_seq2, max_score).
     """
+    
     pass
 
 # =============================================================================
