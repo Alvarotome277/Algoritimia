@@ -53,7 +53,6 @@ def needleman_wunsch_matrix(seq1: str, seq2: str, match: int = 2, mismatch: int 
 
         
 
-    pass
 
 def needleman_wunsch_backtracking(matrix: list[list[int]], seq1: str, seq2: str, match: int = 2, mismatch: int = -1, gap: int = -1) -> tuple[str, str, int]:
     """
@@ -120,31 +119,31 @@ def smith_waterman_matrix(seq1: str, seq2: str, match: int = 2, mismatch: int = 
     :param gap: Penalización por hueco.
     :return: Matriz de programación dinámica local (lista de listas de enteros).
     """
-    columnas = len (seq1 + 1)
-    filas = len (seq2 + 1)
+    columnas = len (seq1 )+ 1
+    filas = len (seq2 )+ 1
     matriz = []
     for i in range(filas):
         matriz.append([])
         for j in range (columnas):
             if i == 0:
-                matriz[i].append(0)
+                matriz[i].append(j*gap)
             elif j == 0:
-                matriz[i].append(0)
+                matriz[i].append(i*gap)
             else:
-                if seq1 [i] == seq2[j]:
+                if seq2 [i-1] == seq1[j-1]:
                     diagonal = matriz [i-1] [j-1] + match
 
                 else:
                     diagonal = matriz [i-1][j-1] + mismatch
 
-                izquierda = matriz [i-1] [j] - 1
-                arriba = matriz [i] [j-1] - 1
+                arriba = matriz [i-1] [j] + gap
+                izquierda = matriz [i] [j-1] + gap
 
                 mayor = max (0,diagonal, izquierda, arriba)
                 matriz [i].append(mayor)
 
     return matriz
-    pass
+
 
 def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, match: int = 2, mismatch: int = -1, gap: int = -1) -> tuple[str, str, int]:
     """
@@ -163,11 +162,21 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
     :param gap: Penalización por hueco.
     :return: Tupla con (sub_seq1, sub_seq2, max_score).
     """
+    max_score = 0
     alinged_seq1 = []
     alinged_seq2 = []
-    i = len(seq2)
-    j = len(seq1)
-    while i > 0 or j > 0:
+
+
+    for f in range(len(matrix)):
+        for c in range(len(matrix[0])):
+            if matrix[f][c] > max_score:
+                max_score = matrix[f][c]
+                i = f
+                j = c
+
+
+
+    while i > 0 or j > 0 or matrix[i][j] == 0:
         if i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
             alinged_seq1.append('-')
             alinged_seq2.append(seq2[i - 1])
@@ -185,10 +194,9 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
     return (
         ''.join(alinged_seq1[::-1]),
         ''.join(alinged_seq2[::-1]),
-        matrix[len(seq2)][len(seq1)],
+        max_score,
     )
 
-    pass
 
 # =============================================================================
 # II. Optimización de Rutas en una Cuadrícula
@@ -206,7 +214,18 @@ def min_path_recursive(grid: list[list[int]], i: int, j: int) -> int:
     :param j: Índice de la columna de la celda destino.
     :return: Coste acumulado mínimo para llegar a la celda (i, j).
     """
-    pass
+    if i == 0 and j == 0:
+        return grid[i][j]
+    else:
+        if i == 0:
+            coste = min_path_recursive(grid, i,j-1)
+        elif j == 0:
+            coste = min_path_recursive(grid, i-1,j)
+        else:
+            coste = min (min_path_recursive(grid, i-1,j), min_path_recursive(grid, i, j-1))
+
+        return grid[i][j] + coste
+
 
 # II.B Programación Dinámica (Enfoque Bottom-Up)
 
