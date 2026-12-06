@@ -237,8 +237,22 @@ def min_path_dp(grid: list[list[int]]) -> tuple[int, list[list[int]]]:
     :param grid: Matriz de costes de dimensiones N x M.
     :return: Tupla con el coste mínimo global (int) y la matriz dp de costes acumulados.
     """
-    pass
-
+    n = len(grid)
+    m = len (grid[0])
+    dp = []
+    for i in range(n):
+        dp.append([])
+        for j in range (m):
+            if i == 0 and j == 0:
+                dp[i].append (grid[0][0])
+            elif i == 0:
+                dp[i].append(grid[i][j] + dp[i][j - 1])
+            elif j == 0:
+                dp[i].append(grid[i][j] + dp[i - 1][j])
+            else:
+                dp[i].append(grid[i][j] + min(dp[i - 1][j], dp[i][j - 1]))
+    return dp[n - 1][m - 1], dp
+    
 # II.C Reconstrucción de la Ruta Óptima
 
 def get_optimal_path(grid: list[list[int]]) -> tuple[int, list[tuple[int, int]]]:
