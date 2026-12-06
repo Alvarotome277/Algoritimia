@@ -125,10 +125,8 @@ def smith_waterman_matrix(seq1: str, seq2: str, match: int = 2, mismatch: int = 
     for i in range(filas):
         matriz.append([])
         for j in range (columnas):
-            if i == 0:
-                matriz[i].append(j*gap)
-            elif j == 0:
-                matriz[i].append(i*gap)
+            if i == 0 or j == 0:
+                matriz[i].append(0)
             else:
                 if seq2 [i-1] == seq1[j-1]:
                     diagonal = matriz [i-1] [j-1] + match
@@ -165,6 +163,8 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
     max_score = 0
     alinged_seq1 = []
     alinged_seq2 = []
+    i = 0
+    j = 0
 
 
     for f in range(len(matrix)):
@@ -176,7 +176,7 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
 
 
 
-    while i > 0 or j > 0 or matrix[i][j] == 0:
+    while (i > 0 or j > 0) and matrix[i][j] > 0:
         if i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
             alinged_seq1.append('-')
             alinged_seq2.append(seq2[i - 1])
@@ -265,7 +265,22 @@ def get_optimal_path(grid: list[list[int]]) -> tuple[int, list[tuple[int, int]]]
     :param grid: Matriz original de costes.
     :return: Tupla con el coste total mínimo y la lista de coordenadas (i, j) de la ruta.
     """
-    pass
+    coste_minimo, dp = min_path_dp(grid)
+    i = len(grid) - 1
+    j = len(grid[0]) - 1
+    ruta = [(i, j)]
+    while i > 0 or j > 0:
+        if i == 0:
+            j -= 1
+        elif j == 0:
+            i -= 1
+        elif dp[i - 1][j] <= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+        ruta.append((i, j))
+    ruta.reverse()
+    return coste_minimo, ruta
 
 # =============================================================================
 # III. Simulación de Movimiento y Difusión mediante Caminata Aleatoria (Random Walk)
@@ -281,7 +296,14 @@ def simulate_single_walk(steps: int) -> tuple[float, float, float]:
     :param steps: Número de pasos a simular.
     :return: Tupla con la posición final (x, y) y la distancia euclidiana final al origen.
     """
-    pass
+    x = 0.0
+    y = 0.0
+    for _ in range(steps):
+        angulo = random.uniform(0.0, 2.0 * math.pi)
+        x += math.cos(angulo)
+        y += math.sin(angulo)
+    distancia = math.hypot(x, y)
+    return x, y, distancia
 
 # III.B El enfoque de Monte Carlo y la Ley de Difusión
 
@@ -294,7 +316,11 @@ def monte_carlo_diffusion_simulation(num_particles: int, num_steps: int) -> floa
     :param num_steps: Número de pasos por caminata.
     :return: Valor de la Distancia Cuadrática Media (R^2).
     """
-    pass
+    suma_r2 = 0.0
+    for _ in range(num_particles):
+        _, _, r = simulate_single_walk(num_steps)
+        suma_r2 += r ** 2
+    return suma_r2 / num_particles
 
 # III.C Confinamiento y barreras absorbentes
 
@@ -307,7 +333,15 @@ def simulate_particle_with_barrier(steps: int, max_radius: float) -> bool:
     :param max_radius: Radio límite de la barrera desde el origen.
     :return: True si la partícula cruza la barrera en algún paso, False en caso contrario.
     """
-    pass
+    x = 0.0
+    y = 0.0
+    for _ in range(steps):
+        angulo = random.uniform(0.0, 2.0 * math.pi)
+        x += math.cos(angulo)
+        y += math.sin(angulo)
+        if math.hypot(x, y) > max_radius:
+            return True
+    return False
 
 def calculate_escape_probability(num_particles: int, num_steps: int, max_radius: float) -> float:
     """
@@ -319,4 +353,8 @@ def calculate_escape_probability(num_particles: int, num_steps: int, max_radius:
     :param max_radius: Radio de la barrera absorbente.
     :return: Probabilidad de escape expresada en el intervalo [0.0, 1.0].
     """
-    pass
+    escapes = 0
+    for _ in range(num_particles):
+        if simulate_particle_with_barrier(num_steps, max_radius):
+            escapes += 1
+    return escapes / num_particles
