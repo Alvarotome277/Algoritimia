@@ -76,18 +76,24 @@ def needleman_wunsch_backtracking(matrix: list[list[int]], seq1: str, seq2: str,
     i = len(seq2)
     j = len(seq1)
     while i > 0 or j > 0:
-        if i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
+        if (
+            i > 0
+            and j > 0
+            and matrix[i][j]
+            == matrix[i - 1][j - 1]
+            + (match if seq2[i - 1] == seq1[j - 1] else mismatch)
+        ):
+            alinged_seq1.append(seq1[j - 1])
+            alinged_seq2.append(seq2[i - 1])
+            i -= 1
+            j -= 1
+        elif i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
             alinged_seq1.append('-')
             alinged_seq2.append(seq2[i - 1])
             i -= 1
         elif j > 0 and matrix[i][j] == matrix[i][j - 1] + gap:
             alinged_seq2.append('-')
             alinged_seq1.append(seq1[j - 1])
-            j -= 1
-        elif i > 0 and j > 0:
-            alinged_seq1.append(seq1[j - 1])
-            alinged_seq2.append(seq2[i - 1])
-            i -= 1
             j -= 1
 
     return (
@@ -177,18 +183,18 @@ def smith_waterman_backtracking(matrix: list[list[int]], seq1: str, seq2: str, m
 
 
     while (i > 0 or j > 0) and matrix[i][j] > 0:
-        if i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
+        if (i > 0 and j > 0 and matrix[i][j] == matrix[i - 1][j - 1] + (match if seq2[i - 1] == seq1[j - 1] else mismatch)):
+            alinged_seq1.append(seq1[j - 1])
+            alinged_seq2.append(seq2[i - 1])
+            i -= 1
+            j -= 1
+        elif i > 0 and matrix[i][j] == matrix[i - 1][j] + gap:
             alinged_seq1.append('-')
             alinged_seq2.append(seq2[i - 1])
             i -= 1
         elif j > 0 and matrix[i][j] == matrix[i][j - 1] + gap:
             alinged_seq2.append('-')
             alinged_seq1.append(seq1[j - 1])
-            j -= 1
-        elif i > 0 and j > 0:
-            alinged_seq1.append(seq1[j - 1])
-            alinged_seq2.append(seq2[i - 1])
-            i -= 1
             j -= 1
 
     return (
